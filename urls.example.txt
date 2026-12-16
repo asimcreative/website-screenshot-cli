@@ -1,0 +1,11 @@
+# URL list for website-screenshot --file
+#
+# One URL per line. An optional name after the URL is used for the file
+# name ({name} in --name). Lines starting with # are comments. URLs without
+# a scheme get https:// added.
+
+https://example.com                 home
+https://example.com/pricing         pricing
+https://example.com/contact         contact   # form page
+example.org
+localhost:8000/dashboard            local-dashboard
