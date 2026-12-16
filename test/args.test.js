@@ -99,3 +99,9 @@ test('parseHeaders', () => {
   });
   assert.throws(() => parseHeaders(['Bad Name: x']), /Invalid header name/);
 });
+
+test('--pdf adds a PDF next to the default PNG', () => {
+  assert.deepEqual(parseCli(['x.com', '--pdf']).formats, ['png', 'pdf']);
+  assert.deepEqual(parseCli(['x.com', '--format', 'pdf']).formats, ['pdf']);
+  assert.deepEqual(parseCli(['x.com', '--format', 'jpeg', '--pdf']).formats, ['jpeg', 'pdf']);
+});

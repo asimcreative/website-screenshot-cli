@@ -131,8 +131,9 @@ export function parseCli(argv) {
   const v = parsed.values;
 
   let formats = splitList(v.format).map((f) => (f.toLowerCase() === 'jpg' ? 'jpeg' : f.toLowerCase()));
-  if (v.pdf) formats.push('pdf');
+  // --pdf adds a PDF to whatever images were asked for (PNG by default).
   if (formats.length === 0) formats = ['png'];
+  if (v.pdf) formats.push('pdf');
   formats = [...new Set(formats)];
   for (const f of formats) oneOf(f, '--format', FORMATS);
 
