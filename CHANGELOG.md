@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## 1.0.0 - 2026-12-16
+
+First public release.
+
+### Added
+
+- `website-screenshot` CLI built on Playwright: screenshots of one URL or a whole list.
+- Device presets for iPhone 15, iPhone SE, iPhone 15 Pro Max, Pixel 8, Galaxy S24, iPad Air (portrait and landscape), laptop, desktop and full HD desktop, plus custom sizes like `1280x720@2x` and every Playwright device name.
+- Full page, viewport and single element captures.
+- Dark mode (`--dark`, `--theme both`) through `prefers-color-scheme` emulation.
+- `--hide-cookie-banners` for OneTrust, Cookiebot, CookieYes, Complianz, Cookie Notice, Osano, Quantcast, Didomi, Usercentrics, iubenda and more; `--hide`, `--remove`, `--click` and `--css` for anything else.
+- `--delay`, `--wait-until`, `--wait-for`, `--scroll` for lazy content and `--disable-animations`.
+- PNG, JPEG (with quality) and PDF output, several formats from one page load.
+- URL list files with names, comments and CSV support.
+- File name templates with `{name}`, `{host}`, `{path}`, `{device}`, `{theme}`, `{index}` and `{date}`, safe on every OS and de-duplicated.
+- Concurrency, retries, timeouts, custom headers, user agent, `--ignore-https-errors`, `--channel` for an installed Chrome or Edge.
+- `--json` output and exit codes for scripts and cron.
+- Node.js library API (`takeScreenshots`).
+- Unit tests and end to end tests against a local server that skip when no browser is installed.
