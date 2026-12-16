@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture page</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: #ffffff; color: #111111; font: 16px/1.5 system-ui, sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #000000; color: #eeeeee; }
+  }
+  main { padding: 40px 20px; }
+  .tall { height: 2400px; }
+  /* A fixed consent bar in pure red, so tests can look for its pixels. */
+  #cookie-banner {
+    position: fixed; left: 0; right: 0; top: 0; height: 60px;
+    background: #ff0000; color: #fff; padding: 0 16px;
+  }
+  .chat-bubble { position: fixed; right: 0; bottom: 0; width: 80px; height: 80px; background: #00ff00; }
+  #late { display: none; }
+</style>
+</head>
+<body>
+  <div id="cookie-banner" role="dialog" aria-label="Cookies">We use cookies <button id="accept" type="button">Accept</button></div>
+  <main>
+    <h1>Fixture page</h1>
+    <p id="width"></p>
+    <div class="tall"></div>
+    <p id="late">Loaded later</p>
+  </main>
+  <div class="chat-bubble"></div>
+  <script>
+    document.getElementById('width').textContent = 'Viewport ' + innerWidth + ' wide';
+    document.getElementById('accept').addEventListener('click', () => document.getElementById('cookie-banner').remove());
+    setTimeout(() => { document.getElementById('late').style.display = 'block'; }, 300);
+  </script>
+</body>
+</html>
