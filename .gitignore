@@ -1,0 +1,15 @@
+node_modules/
+npm-debug.log*
+
+# Screenshots and PDFs you take while trying the tool
+screenshots/
+*.png
+*.jpg
+*.jpeg
+*.pdf
+urls.txt
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

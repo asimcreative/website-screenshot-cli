@@ -1,0 +1,53 @@
+{
+  "name": "website-screenshot-cli",
+  "version": "1.0.0",
+  "description": "Command line tool to take website screenshots of one or many URLs with Playwright: full page, iPhone/Pixel/iPad/desktop presets, dark mode, delay, hide cookie banners, PDF output and concurrency.",
+  "type": "module",
+  "bin": {
+    "website-screenshot": "bin/website-screenshot.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "urls.example.txt",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/website-screenshot.js",
+    "test": "node --test",
+    "browsers": "playwright install chromium"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "screenshot",
+    "website-screenshot",
+    "playwright",
+    "full-page-screenshot",
+    "responsive",
+    "mobile",
+    "dark-mode",
+    "pdf",
+    "cli"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://github.com/asimcreative/website-screenshot-cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/website-screenshot-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asimcreative/website-screenshot-cli/issues"
+  },
+  "dependencies": {
+    "playwright": "^1.66.0"
+  }
+}
