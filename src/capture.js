@@ -123,7 +123,16 @@ export async function captureJob(browser, job, options) {
     const files = [];
     for (const out of job.outputs) {
       await mkdir(path.dirname(out.path), { recursive: true });
-      {
+      if (out.format === 'pdf') {
+        await page.emulateMedia({ media: options.pdf?.media ?? 'screen' });
+        await page.pdf({
+          path: out.path,
+          format: options.pdf?.format ?? 'A4',
+          landscape: Boolean(options.pdf?.landscape),
+          printBackground: true,
+        });
+        await page.emulateMedia({ media: 'screen' });
+      } else {
         const shotOptions = {
           path: out.path,
           type: out.format,
