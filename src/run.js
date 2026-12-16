@@ -29,6 +29,7 @@ export async function takeScreenshots(options, hooks = {}) {
 
   const browser = await launchBrowser({ browser: options.browser, channel: options.channel }, playwright);
   let pooled;
+  let finished = 0;
   try {
     pooled = await runPool(jobs, options.concurrency ?? 3, async (job, i) => {
       hooks.onStart?.(job, i, jobs.length);
@@ -40,11 +41,11 @@ export async function takeScreenshots(options, hooks = {}) {
           (err, attempt) => hooks.onRetry?.(job, err, attempt)
         );
         const done = { ...summary(job), ok: true, ...result, durationMs: Date.now() - t0 };
-        hooks.onDone?.(done, i, jobs.length);
+        hooks.onDone?.(done, finished++, jobs.length);
         return done;
       } catch (err) {
         const failed = { ...summary(job), ok: false, error: cleanError(err), files: [], durationMs: Date.now() - t0 };
-        hooks.onDone?.(failed, i, jobs.length);
+        hooks.onDone?.(failed, finished++, jobs.length);
         return failed;
       }
     });
