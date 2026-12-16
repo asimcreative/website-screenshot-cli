@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { planJobs } from '../src/plan.js';
 import { resolveDevices } from '../src/devices.js';
+import { COOKIE_BANNER_SELECTORS, cookieBannerCss } from '../src/cookie-banners.js';
 
 const targets = [{ url: 'https://example.com/' }, { url: 'https://example.com/pricing', name: 'plans' }];
 
@@ -47,3 +48,11 @@ test('clashing names get counters', () => {
   assert.equal(jobs[1].dark, true);
 });
 
+
+test('cookie banner CSS covers the main consent platforms', () => {
+  for (const s of ['#onetrust-consent-sdk', '#CybotCookiebotDialog', '.cky-consent-container', '#cmplz-cookiebanner-container']) {
+    assert.ok(COOKIE_BANNER_SELECTORS.includes(s), s);
+  }
+  assert.match(cookieBannerCss(), /display: none !important/);
+  assert.equal(new Set(COOKIE_BANNER_SELECTORS).size, COOKIE_BANNER_SELECTORS.length);
+});
