@@ -1,22 +1,37 @@
-# website-screenshot-cli
+# website-screenshot-cli: take website screenshots from the command line
 
-**Take website screenshots from the command line: one URL or hundreds, full page or viewport, on iPhone, Pixel, iPad and desktop sizes, in light and dark mode, with cookie banners hidden, as PNG, JPEG or PDF.** Built on [Playwright](https://playwright.dev), so pages render in a real Chromium, Firefox or WebKit browser.
+website-screenshot-cli is a free, open-source command-line tool for developers, designers and agencies that takes website screenshots of one URL or hundreds: full page or viewport, on iPhone, Pixel, iPad and desktop sizes, in light and dark mode, with cookie banners hidden, as PNG, JPEG or PDF. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev) on [Playwright](https://playwright.dev), so pages render in a real Chromium, Firefox or WebKit browser.
+
+```bash
+git clone https://github.com/asimcreative/website-screenshot-cli.git && cd website-screenshot-cli && npm install
+```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Playwright](https://img.shields.io/badge/built%20on-Playwright-2EAD33?logo=playwright&logoColor=white)
 [![CI](https://github.com/asimcreative/website-screenshot-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/website-screenshot-cli/actions/workflows/ci.yml)
 
+## Sample output
+
+A real run on Windows (hence the backslashes) against a static site served on localhost: a list of three URLs, one of which does not exist, each captured full page on an iPhone and a desktop with the installed Google Chrome:
+
 ```text
-$ website-screenshot --file urls.txt -d iphone,desktop --full-page --hide-cookie-banners
-[1/6] OK    iphone light  https://example.com/ -> screenshots/home-iphone.png (412 KB) in 2.1s
-[2/6] OK    desktop light  https://example.com/ -> screenshots/home-desktop.png (655 KB) in 2.3s
-[3/6] OK    iphone light  https://example.com/pricing -> screenshots/pricing-iphone.png (380 KB) in 1.8s
-[4/6] OK    desktop light  https://example.com/pricing -> screenshots/pricing-desktop.png (590 KB) in 1.9s
-[5/6] OK    desktop light  https://example.com/contact -> screenshots/contact-desktop.png (210 KB) in 1.2s  [HTTP 404]
-[6/6] OK    iphone light  https://example.com/contact -> screenshots/contact-iphone.png (190 KB) in 1.4s
-6 files saved (2.4 MB) from 6 captures in 4.6s
+$ cat urls.txt
+http://localhost:8981/ home
+http://localhost:8981/pages/terminal/ terminal
+http://localhost:8981/pages/does-not-exist/ missing
+
+$ website-screenshot --file urls.txt -d iphone,desktop --full-page --hide-cookie-banners --channel chrome
+[1/6] OK    iphone light  http://localhost:8981/pages/terminal/ -> screenshots\terminal-iphone.png (407 KB) in 5.1s
+[2/6] OK    desktop light  http://localhost:8981/pages/terminal/ -> screenshots\terminal-desktop.png (287 KB) in 2.6s
+[3/6] OK    desktop light  http://localhost:8981/ -> screenshots\home-desktop.png (985 KB) in 8.7s
+[4/6] OK    desktop light  http://localhost:8981/pages/does-not-exist/ -> screenshots\missing-desktop.png (6 KB) in 927ms  [HTTP 404]
+[5/6] OK    iphone light  http://localhost:8981/pages/does-not-exist/ -> screenshots\missing-iphone.png (70 KB) in 4.3s  [HTTP 404]
+[6/6] OK    iphone light  http://localhost:8981/ -> screenshots\home-iphone.png (3.0 MB) in 12.1s
+6 files saved (4.7 MB) from 6 captures in 18.4s
 ```
+
+Captures run in parallel, so they finish in any order. The missing page is still saved, and the `[HTTP 404]` note shows the server's status.
 
 ## Why
 
@@ -272,19 +287,41 @@ The same options as the CLI are accepted (see `parseCli` in `src/args.js` for th
 
 ## FAQ
 
-**It says the browser is not downloaded.** Run `npx playwright install chromium`, or use the Chrome or Edge you already have with `--channel chrome` / `--channel msedge`.
+### Is website-screenshot-cli free?
 
-**The screenshot is missing images further down the page.** Many sites load images only when they scroll into view. Add `--scroll`, and `--wait-until networkidle` or `--delay 2s` if the site is slow.
+Yes. It is open source under the MIT licence. It runs on your own computer or server with Playwright, so there is no screenshot API, account or per-capture cost.
 
-**A cookie banner is still visible.** `--hide-cookie-banners` knows the big consent platforms and common class names. For anything else, find the banner's selector in DevTools and pass it to `--remove`, or click its button with `--click "#accept-cookies"`.
+### Which browsers can it use?
 
-**Why does a full page screenshot of a mobile preset look so tall?** Mobile presets use the device pixel ratio (3x for iPhone), so a 393 px wide page becomes a 1179 px wide image. Use a custom size like `-d 393x852` for 1x.
+Chromium by default, or Firefox and WebKit with `--browser`. Use `--channel chrome` or `--channel msedge` to run the Google Chrome or Microsoft Edge you already have instead of downloading a browser.
 
-**Can I capture pages behind a login?** For token or basic auth use `--header`. For session logins, use the library and pass your own logged in Playwright context, or capture a staging URL with auth disabled.
+### What if it says the browser is not downloaded?
 
-**Does PDF work in Firefox or WebKit?** No. Playwright can only print PDFs with Chromium, so `--pdf` requires `--browser chromium` (the default).
+Run `npx playwright install chromium`, or use the Chrome or Edge you already have with `--channel chrome` / `--channel msedge`.
 
-**How much memory does concurrency use?** All captures share one browser process; each one opens an isolated context. A concurrency of 3-5 is fine on a laptop; full page captures of long pages at 3x are the heaviest.
+### Why are images missing further down the page?
+
+Many sites load images only when they scroll into view. Add `--scroll`, and `--wait-until networkidle` or `--delay 2s` if the site is slow.
+
+### What if a cookie banner is still visible?
+
+`--hide-cookie-banners` knows the big consent platforms and common class names. For anything else, find the banner's selector in DevTools and pass it to `--remove`, or click its button with `--click "#accept-cookies"`.
+
+### Why does a full page screenshot of a mobile preset look so tall?
+
+Mobile presets use the device pixel ratio (3x for iPhone), so a 393 px wide page becomes a 1179 px wide image. Use a custom size like `-d 393x852` for 1x.
+
+### Can I capture pages behind a login?
+
+For token or basic auth use `--header`. For session logins, use the library and pass your own logged in Playwright context, or capture a staging URL with auth disabled.
+
+### Does PDF work in Firefox or WebKit?
+
+No. Playwright can only print PDFs with Chromium, so `--pdf` requires `--browser chromium` (the default).
+
+### How much memory does concurrency use?
+
+All captures share one browser process; each one opens an isolated context. A concurrency of 3-5 is fine on a laptop; full page captures of long pages at 3x are the heaviest.
 
 ## Development
 
