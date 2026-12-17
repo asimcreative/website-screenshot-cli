@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Playwright](https://img.shields.io/badge/built%20on-Playwright-2EAD33?logo=playwright&logoColor=white)
-![Tests: node:test](https://img.shields.io/badge/tests-node%3Atest-brightgreen)
+[![CI](https://github.com/asimcreative/website-screenshot-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/website-screenshot-cli/actions/workflows/ci.yml)
 
 ```text
 $ website-screenshot --file urls.txt -d iphone,desktop --full-page --hide-cookie-banners
@@ -351,7 +351,8 @@ pixel by pixel: device size and scale, full page height, dark mode, hidden and
 clicked banners, element capture, JPEG and PDF output, URL lists, HTTP errors
 and unreachable hosts. If no browser is installed the end to end tests are
 skipped, not failed. Set `SCREENSHOT_TEST_CHANNEL=chrome` to run them with an
-installed Chrome.
+installed Chrome. CI runs the whole suite, end to end tests included, in
+Chromium on Node.js 20, 22 and 24, and fails if any test is skipped.
 
 ## License
 
