@@ -11,6 +11,14 @@ test('normalizeUrl adds a scheme when it is missing', () => {
   assert.equal(normalizeUrl('http://example.com'), 'http://example.com/');
 });
 
+test('normalizeUrl treats a host name with a port as having no scheme', () => {
+  assert.equal(normalizeUrl('example.com:8080'), 'https://example.com:8080/');
+  assert.equal(normalizeUrl('mysite.test:8000/about?x=1'), 'https://mysite.test:8000/about?x=1');
+  assert.equal(normalizeUrl('LOCALHOST:3000/x'), 'http://localhost:3000/x');
+  assert.equal(normalizeUrl('https://example.com:8443/'), 'https://example.com:8443/');
+  assert.throws(() => normalizeUrl('mailto:someone@example.com'), /Unsupported URL scheme/);
+});
+
 test('normalizeUrl rejects bad input', () => {
   assert.throws(() => normalizeUrl(''), /empty/);
   assert.throws(() => normalizeUrl('javascript:alert(1)'), /Unsupported URL scheme/);

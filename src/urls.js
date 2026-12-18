@@ -8,7 +8,10 @@ export function normalizeUrl(input) {
   let raw = String(input ?? '').trim();
   if (!raw) throw new Error('URL is empty');
   if (raw.startsWith('//')) raw = `https:${raw}`;
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(raw) || /^localhost:\d+/i.test(raw)) {
+  // "example.com:8080" and "localhost:3000" look like a scheme to the URL
+  // parser, so a host name followed by a port is treated as having no scheme.
+  const hostWithPort = /^(localhost|[a-z0-9-]+(\.[a-z0-9-]+)+):\d+([/?#]|$)/i.test(raw);
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(raw) || hostWithPort) {
     raw = /^(localhost|127\.|\[::1\])/i.test(raw) ? `http://${raw}` : `https://${raw}`;
   }
   let url;
