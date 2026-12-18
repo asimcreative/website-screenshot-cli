@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A URL typed without a scheme but with a port, such as `example.com:8080` or `mysite.test:8000/about`, was rejected as an unsupported URL scheme. It now gets `https://` added like any other host name (`localhost` keeps `http://`).
+
 ## 1.0.0 - 2026-12-16
 
 First public release.
