@@ -1,6 +1,6 @@
 {
   "name": "website-screenshot-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Command line tool to take website screenshots of one or many URLs with Playwright: full page, iPhone/Pixel/iPad/desktop presets, dark mode, delay, hide cookie banners, PDF output and concurrency.",
   "type": "module",
   "bin": {
