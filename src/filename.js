@@ -32,17 +32,26 @@ export function slug(value, fallback = 'page') {
   return (s || fallback).slice(0, MAX_SEGMENT).replace(/[-.]+$/, '') || fallback;
 }
 
+/** decodeURIComponent, but a stray % ("/sale-100%") or a non UTF-8 escape is kept as typed. */
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export function urlParts(href) {
   const url = new URL(href);
   if (url.protocol === 'file:') {
-    const file = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() ?? 'file');
+    const file = safeDecode(url.pathname.split('/').filter(Boolean).pop() ?? 'file');
     return { host: 'file', path: slug(file.replace(/\.html?$/i, ''), 'file') };
   }
   const host = url.hostname.replace(/^www\./, '') + (url.port ? `-${url.port}` : '');
   const pathBits = url.pathname
     .split('/')
     .filter(Boolean)
-    .map((p) => slug(decodeURIComponent(p).replace(/\.(html?|php|aspx?)$/i, '')));
+    .map((p) => slug(safeDecode(p).replace(/\.(html?|php|aspx?)$/i, '')));
   const query = url.search ? slug(url.search.slice(1).replace(/[=&]/g, '-')) : '';
   const path = [...pathBits, query].filter(Boolean).join('_') || 'home';
   return { host: slug(host, 'site'), path };

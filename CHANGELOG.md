@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Fixed
 
 - A URL typed without a scheme but with a port, such as `example.com:8080` or `mysite.test:8000/about`, was rejected as an unsupported URL scheme. It now gets `https://` added like any other host name (`localhost` keeps `http://`).
+- A URL with a stray `%` or a non UTF-8 escape in its path (`https://example.com/sale-100%`, `/men%FC`) stopped the whole run with "URI malformed" before the first capture. Such parts are now used as typed for the file name.
 
 ## 1.0.0 - 2026-12-16
 
