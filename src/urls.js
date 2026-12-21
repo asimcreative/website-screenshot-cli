@@ -28,6 +28,23 @@ export function normalizeUrl(input) {
 }
 
 /**
+ * Split one list line into its fields, without the trailing comment. Fields
+ * in double quotes are kept whole, so a quoted URL or name can contain
+ * commas, spaces and " #" ("" inside quotes is one quote, as in CSV).
+ */
+function splitFields(line) {
+  const quoted = [];
+  const masked = line.replace(/(^|[\s,])"((?:[^"]|"")*)"(?=[\s,]|$)/g, (_, before, value) => {
+    quoted.push(value.replace(/""/g, '"').trim());
+    return `${before}\u0000${quoted.length - 1}\u0000`;
+  });
+  const bare = masked.replace(/(^|\s)#.*$/, '').trim();
+  return (bare.includes(',') ? bare.split(',') : bare.split(/\s+/))
+    .map((part) => part.trim().replace(/\u0000(\d+)\u0000/g, (_, i) => quoted[i]))
+    .filter(Boolean);
+}
+
+/**
  * Parse the text of a URL list file.
  *
  * One URL per line. Blank lines and lines starting with # are ignored, and
@@ -38,6 +55,8 @@ export function normalizeUrl(input) {
  *     https://example.com/pricing   pricing   # main plans page
  *
  * CSV exports work too: "url,name" with or without a header row.
+ * A URL that contains a comma has to be in double quotes, as spreadsheets
+ * write it.
  *
  * @returns {{ url: string, name?: string, line: number }[]}
  */
@@ -46,10 +65,8 @@ export function parseUrlList(text) {
   const errors = [];
   const lines = String(text).replace(/^﻿/, '').split(/\r?\n/);
   lines.forEach((rawLine, i) => {
-    const line = rawLine.replace(/(^|\s)#.*$/, '').trim();
-    if (!line) return;
-    let parts = line.includes(',') ? line.split(',') : line.split(/\s+/);
-    parts = parts.map((p) => p.trim().replace(/^"|"$/g, '')).filter(Boolean);
+    const parts = splitFields(rawLine);
+    if (parts.length === 0) return;
     if (i === 0 && /^url$/i.test(parts[0])) return; // CSV header
     const [first, name] = parts;
     try {

@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file. The format foll
 
 - A URL typed without a scheme but with a port, such as `example.com:8080` or `mysite.test:8000/about`, was rejected as an unsupported URL scheme. It now gets `https://` added like any other host name (`localhost` keeps `http://`).
 - A URL with a stray `%` or a non UTF-8 escape in its path (`https://example.com/sale-100%`, `/men%FC`) stopped the whole run with "URI malformed" before the first capture. Such parts are now used as typed for the file name.
+- A quoted CSV field with a comma was still split at the comma, so `"https://example.com/maps/@24.86,67.01,12z",office` captured `https://example.com/maps/@24.86` under the name `67.01` without an error. Quoted fields in a URL list are now kept whole, including commas, ` #` and doubled quotes.
 
 ## 1.0.0 - 2026-12-16
 

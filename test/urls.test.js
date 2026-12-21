@@ -59,6 +59,27 @@ test('parseUrlList accepts CSV with a header row', () => {
   );
 });
 
+test('parseUrlList keeps commas, spaces and # inside double quotes', () => {
+  const list = parseUrlList(
+    [
+      'url,name',
+      '"https://example.com/maps/@24.86,67.01,12z","Office, Karachi #1"',
+      '"https://example.com/a,b"   list-b   # quoted URL, then a name',
+      'https://example.com/plans,"Plans ""2027"""',
+      'https://example.com/?q="x"',
+    ].join('\n')
+  );
+  assert.deepEqual(
+    list.map((e) => [e.url, e.name]),
+    [
+      ['https://example.com/maps/@24.86,67.01,12z', 'Office, Karachi #1'],
+      ['https://example.com/a,b', 'list-b'],
+      ['https://example.com/plans', 'Plans "2027"'],
+      ['https://example.com/?q=%22x%22', undefined],
+    ]
+  );
+});
+
 test('parseUrlList reports every bad line at once', () => {
   assert.throws(
     () => parseUrlList('example.com\nmailto:a@example.com\nftp://x.example\n'),
