@@ -145,7 +145,7 @@ localhost:8000/dashboard            local-dashboard
 - One URL per line, an optional name after it (used for `{name}`).
 - Blank lines and `#` comments are ignored. A `#` inside a URL is kept.
 - `https://` is added when the scheme is missing; `localhost` and `127.x` get `http://`.
-- A CSV export with `url,name` columns (header optional) works as is.
+- A CSV export with `url,name` columns (header optional) works as is. Put a URL or name that contains a comma in double quotes, as spreadsheets do: `"https://example.com/maps/@24.86,67.01",map`.
 - Every bad line is reported at once, before any browser is started.
 
 See [`urls.example.txt`](urls.example.txt).
