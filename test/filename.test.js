@@ -21,6 +21,12 @@ test('urlParts and urlSlug', () => {
   assert.equal(urlSlug('file:///tmp/site/Landing%20Page.html'), 'file_landing-page');
 });
 
+test('a path with a stray % or a non UTF-8 escape still gives a name', () => {
+  assert.equal(urlSlug('https://example.com/shop/sale-100%'), 'example.com_shop_sale-100');
+  assert.equal(urlSlug('https://example.com/caf%C3%A9/men%FC'), 'example.com_cafe_men-fc');
+  assert.equal(urlSlug('file:///tmp/50%.html'), 'file_50');
+});
+
 test('buildFileName fills the default template', () => {
   const job = { url: 'https://www.example.com/pricing', device: { name: 'iphone' }, index: 0, total: 3 };
   assert.equal(buildFileName(job, 'png'), 'example.com_pricing-iphone.png');
