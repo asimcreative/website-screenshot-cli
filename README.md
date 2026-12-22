@@ -214,7 +214,7 @@ Names are made safe for Windows, macOS and Linux, cannot escape the output folde
 | `-b, --browser <name>` | `chromium` | `chromium`, `firefox`, `webkit` |
 | `--channel <name>` | | Installed browser: `chrome`, `msedge`, `chrome-beta`, ... |
 | `--user-agent <ua>` | | Override the user agent |
-| `-H, --header <h>` | | Extra request header, `"Name: value"`; repeatable |
+| `-H, --header <h>` | | Extra request header, `"Name: value"`; repeatable. Sent only to the site being captured (its origin, plus `http` to `https` and `www` variants), never to third-party hosts the page loads from |
 | `--ignore-https-errors` | off | Accept self-signed or expired certificates |
 | `--json` | off | Print the results as JSON |
 | `-q, --quiet` | off | Only print failures |

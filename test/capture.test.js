@@ -15,7 +15,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { takeScreenshots } from '../src/run.js';
-import { launchBrowser } from '../src/capture.js';
+import { launchBrowser, isSameSite } from '../src/capture.js';
 import { parseCli } from '../src/args.js';
 import { decodePng } from './helpers/png.js';
 
@@ -167,4 +167,54 @@ test('CLI prints JSON and sets the exit code', { skip }, async () => {
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.ok, true);
   assert.equal(parsed.results[0].files[0].file, 'cli.png');
+});
+
+test('--header values go only to the site being captured, not to third-party hosts', { skip }, async () => {
+  const seen = [];
+  const record = (host) => (req, res) => {
+    seen.push({ host, url: req.url, authorization: req.headers.authorization, token: req.headers['x-token'] });
+  };
+  const thirdParty = http.createServer((req, res) => {
+    record('third-party')(req, res);
+    res.writeHead(200, { 'content-type': 'image/svg+xml' });
+    res.end('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>');
+  });
+  await new Promise((r) => thirdParty.listen(0, '127.0.0.1', r));
+  const other = `http://127.0.0.1:${thirdParty.address().port}`;
+  const site = http.createServer((req, res) => {
+    record('site')(req, res);
+    if (req.url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(`<!DOCTYPE html><title>Headers</title><img src="/own.svg"><img src="${other}/pixel.svg">`);
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'image/svg+xml' });
+    res.end('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>');
+  });
+  await new Promise((r) => site.listen(0, '127.0.0.1', r));
+  try {
+    const run = await takeScreenshots(
+      opts([`http://127.0.0.1:${site.address().port}/`, '-n', 'headers', '-H', 'Authorization: Bearer secret', '-H', 'X-Token: t1'])
+    );
+    assert.equal(run.ok, true, JSON.stringify(run.results));
+    const own = seen.filter((r) => r.host === 'site');
+    const theirs = seen.filter((r) => r.host === 'third-party');
+    assert.deepEqual(own.map((r) => r.url).sort(), ['/', '/own.svg']);
+    for (const r of own) assert.deepEqual([r.authorization, r.token], ['Bearer secret', 't1'], r.url);
+    assert.deepEqual(theirs.map((r) => [r.url, r.authorization, r.token]), [['/pixel.svg', undefined, undefined]]);
+  } finally {
+    await new Promise((r) => site.close(r));
+    await new Promise((r) => thirdParty.close(r));
+  }
+});
+
+test('isSameSite allows the site and its http/https and www variants only', () => {
+  assert.equal(isSameSite('https://example.com/', 'https://example.com/a.css'), true);
+  assert.equal(isSameSite('http://example.com/', 'https://www.example.com/'), true);
+  assert.equal(isSameSite('https://www.example.com/', 'https://example.com/'), true);
+  assert.equal(isSameSite('https://example.com/', 'http://example.com/'), false);
+  assert.equal(isSameSite('https://example.com/', 'https://cdn.example.com/x.js'), false);
+  assert.equal(isSameSite('https://example.com/', 'https://www.google-analytics.com/g/collect'), false);
+  assert.equal(isSameSite('http://127.0.0.1:8000/', 'http://127.0.0.1:5173/'), false);
+  assert.equal(isSameSite('https://example.com/', 'data:image/png;base64,AA=='), false);
 });

@@ -46,6 +46,48 @@ export async function launchBrowser({ browser = 'chromium', channel } = {}, play
   }
 }
 
+/**
+ * True when url belongs to the same site as siteUrl, so custom headers such
+ * as Authorization may be sent to it: the same origin, or the usual redirect
+ * targets of a URL (http to https, with or without "www.") on the default
+ * ports. Never from https down to http.
+ */
+export function isSameSite(siteUrl, url) {
+  let a;
+  let b;
+  try {
+    a = new URL(siteUrl);
+    b = new URL(url);
+  } catch {
+    return false;
+  }
+  if (a.origin === b.origin) return true;
+  if (a.port || b.port || (a.protocol === 'https:' && b.protocol === 'http:')) return false;
+  const bare = (host) => host.replace(/^www\./, '');
+  return bare(a.hostname) === bare(b.hostname);
+}
+
+/**
+ * Send the --header values only to the site being captured. The browser adds
+ * them to every request (extraHTTPHeaders, which keeps the browser's own rules
+ * for redirects and cookies), so they are removed again from requests to
+ * other hosts: analytics, fonts, CDNs and other third parties
+ * must never see an Authorization header or a token. User-Agent is kept, as
+ * removing it would send no User-Agent at all.
+ */
+async function limitHeadersToSite(context, siteUrl, headers) {
+  const names = Object.keys(headers)
+    .map((name) => name.toLowerCase())
+    .filter((name) => name !== 'user-agent');
+  if (!names.length) return;
+  await context.route('**/*', (route, request) => {
+    if (isSameSite(siteUrl, request.url())) return route.continue();
+    const stripped = { ...request.headers() };
+    for (const name of names) stripped[name] = undefined;
+    return route.continue({ headers: stripped });
+  });
+}
+
 /** Build the CSS that is injected before capturing. */
 export function buildInjectedCss(options) {
   let css = '';
@@ -95,6 +137,7 @@ export async function captureJob(browser, job, options) {
   const context = await browser.newContext(contextOptions);
   const warnings = [];
   try {
+    if (contextOptions.extraHTTPHeaders) await limitHeadersToSite(context, job.url, contextOptions.extraHTTPHeaders);
     const page = await context.newPage();
     page.setDefaultTimeout(options.timeout);
     const response = await page.goto(job.url, { waitUntil: options.waitUntil, timeout: options.timeout });
