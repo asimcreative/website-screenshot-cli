@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## Unreleased
 
+### Fixed
+
+- A screenshot just under 1 MB, such as 1,048,575 bytes, was reported as `1024 KB`. It is now `1.0 MB`.
+
 ### Security
 
 - Headers given with `--header` (such as `Authorization` for a staging site, or an API token) were sent with every request the page made, including those to third-party hosts such as analytics, font and CDN servers. They now go only to the site being captured: its origin, plus its `www`/non-`www` and `http` to `https` variants. A `User-Agent` given this way is still sent everywhere.

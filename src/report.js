@@ -2,7 +2,8 @@
 
 export function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  // Just under 1 MB rounds to 1024 KB: show it as 1.0 MB instead.
+  if (bytes < 1024 * 1024 && Math.round(bytes / 1024) < 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
