@@ -8,6 +8,8 @@ test('formatBytes and formatMs', () => {
   assert.equal(formatBytes(512), '512 B');
   assert.equal(formatBytes(2048), '2 KB');
   assert.equal(formatBytes(3.5 * 1024 * 1024), '3.5 MB');
+  assert.equal(formatBytes(1024 * 1024 - 1), '1.0 MB');
+  assert.equal(formatBytes(1024 * 1024 - 513), '1023 KB');
   assert.equal(formatMs(850), '850ms');
   assert.equal(formatMs(1850), '1.9s');
 });
