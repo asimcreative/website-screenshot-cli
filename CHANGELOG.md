@@ -14,6 +14,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## 1.0.1 - 2026-12-21
 
+Published to npm as `@asimcreative/website-screenshot-cli`.
+
 ### Fixed
 
 - A URL typed without a scheme but with a port, such as `example.com:8080` or `mysite.test:8000/about`, was rejected as an unsupported URL scheme. It now gets `https://` added like any other host name (`localhost` keeps `http://`).
