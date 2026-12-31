@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.2 - 2026-12-31
+
+Published to npm as `@asimcreative/website-screenshot-cli`.
 
 ### Fixed
 
@@ -13,8 +15,6 @@ All notable changes to this project are documented in this file. The format foll
 - Headers given with `--header` (such as `Authorization` for a staging site, or an API token) were sent with every request the page made, including those to third-party hosts such as analytics, font and CDN servers. They now go only to the site being captured: its origin, plus its `www`/non-`www` and `http` to `https` variants. A `User-Agent` given this way is still sent everywhere.
 
 ## 1.0.1 - 2026-12-21
-
-Published to npm as `@asimcreative/website-screenshot-cli`.
 
 ### Fixed
 
