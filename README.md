@@ -3,13 +3,14 @@
 website-screenshot-cli is a free, open-source command-line tool for developers, designers and agencies that takes website screenshots of one URL or hundreds: full page or viewport, on iPhone, Pixel, iPad and desktop sizes, in light and dark mode, with cookie banners hidden, as PNG, JPEG or PDF. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev) on [Playwright](https://playwright.dev), so pages render in a real Chromium, Firefox or WebKit browser.
 
 ```bash
-git clone https://github.com/asimcreative/website-screenshot-cli.git && cd website-screenshot-cli && npm install
+npx @asimcreative/website-screenshot-cli https://example.com --channel chrome
 ```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Playwright](https://img.shields.io/badge/built%20on-Playwright-2EAD33?logo=playwright&logoColor=white)
 [![CI](https://github.com/asimcreative/website-screenshot-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/website-screenshot-cli/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@asimcreative/website-screenshot-cli.svg)](https://www.npmjs.com/package/@asimcreative/website-screenshot-cli)
 
 ## Sample output
 
@@ -71,6 +72,21 @@ Screenshots of a whole site are needed more often than you would think: a client
 ## Install
 
 Node.js 20 or newer.
+
+Run it once without installing, using the Google Chrome you already have:
+
+```bash
+npx @asimcreative/website-screenshot-cli https://example.com --channel chrome
+```
+
+Or install the `website-screenshot` command globally:
+
+```bash
+npm install -g @asimcreative/website-screenshot-cli
+website-screenshot https://example.com --channel chrome
+```
+
+From a clone:
 
 ```bash
 git clone https://github.com/asimcreative/website-screenshot-cli.git
@@ -262,7 +278,7 @@ website-screenshot https://example.com --remove "#tawk-bubble, .intercom-lightwe
 ## Using it as a library
 
 ```js
-import { takeScreenshots } from 'website-screenshot-cli';
+import { takeScreenshots } from '@asimcreative/website-screenshot-cli';
 
 const run = await takeScreenshots({
   urls: ['https://example.com'],
